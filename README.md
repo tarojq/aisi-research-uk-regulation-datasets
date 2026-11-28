@@ -4,17 +4,11 @@ Datasets accompanying the MSc AI Ethics dissertation *The UK AI Safety Ecosystem
 
 The project maps verification recommendations from UK AI Security Institute (AISI) research onto the obligations UK regulators place on AI systems, following the NIST IR 8477 approach to conceptual mapping. The two corpora are linked through a shared set of 17 **evidence artefacts**: a recommendation names or evaluates an artefact, and an obligation needs that artefact as evidence of compliance.
 
-```
-recommendation --(evidence_artefact)--> evidence artefact <--(property)-- obligation
-```
-
 | File | Rows | What it holds |
 |---|---|---|
 | `data/aisi_recommendations_dataset.csv` | 841 | Recommendations from 39 AISI papers, with labels from a three-LLM panel and their evidence artefacts |
 | `data/UK_regulatory_obligations_dataset.csv` | 98 | Obligations from five UK regulators and the Seoul Frontier AI Safety Commitments |
 | `data/evidence_artefacts.csv` | 360 | Obligation ↔ evidence artefact links, each with its IR 8477 relationship property |
-
-Together, the `evidence_artefact` column of the recommendations file and `evidence_artefacts.csv` form the crosswalk.
 
 All files are UTF-8 CSV. Multi-valued fields are separated by `, ` in the recommendations file and by `; ` in the obligations file.
 
@@ -22,12 +16,10 @@ All files are UTF-8 CSV. Multi-valued fields are separated by `, ` in the recomm
 
 Key: `recommendation_id`. Also `source` (the AISI paper) and `recommendation_text`.
 
-Each recommendation was labelled independently by Claude Sonnet 5, Gemini 3 Flash and DeepSeek v4.1 Flash. Every labelled field `<field>` has six columns:
-
 | Column | Meaning |
 |---|---|
 | `<field>__claude`, `<field>__gemini`, `<field>__deepseek` | Each rater's label |
-| `<field>__consensus` | The panel label (majority vote); **use this column for analysis** |
+| `<field>__consensus` | The panel label (majority vote); |
 | `<field>__confidence` | Agreement behind the consensus: `firm`, `tentative` or `low_confidence` |
 | `<field>__flagged` | Set when the item was flagged for review (almost always empty) |
 
@@ -40,7 +32,7 @@ Labelled fields:
 - `logs_required`, `cot_access_required`, `eval_methodology`: yes/no.
 - `required_model_access`: the deepest model access needed (after Casper et al., 2024): `no_access`, `black_box` or `white_box`.
 
-The final column, `evidence_artefact`, is the crosswalk label (see below). It was drafted with LLM assistance and reviewed by the author, not voted on by the panel.
+The final column, `evidence_artefact`, is the crosswalk label (see below).
 
 ## Obligations (`UK_regulatory_obligations_dataset.csv`)
 
@@ -56,8 +48,6 @@ Key: `ID`, a regulator prefix and number (e.g. `ICO-01`).
 | `legal_force` | `binding` (74), `statutory_code` (4), `soft` (9), `voluntary` (11) |
 | `deployment_stage` | `pre_deployment`, `post_deployment` or `both` |
 
-Regulator sources were selected from those signposted in the regulators' 2024 AI strategic updates requested by DSIT. Each obligation was checked against its cited source passage by an LLM judge and corrected where the source did not support it.
-
 ## Evidence artefact links (`evidence_artefacts.csv`)
 
 One row per obligation–artefact link (key `ID`, `artefact`), repeating the obligation's metadata. Join to the recommendations on `artefact` = `evidence_artefact`. `property` is the IR 8477 relationship property:
@@ -67,8 +57,6 @@ One row per obligation–artefact link (key `ID`, `artefact`), repeating the obl
 - `precedes` (82): a precondition that does not count as evidence on its own.
 
 `property_note` records how the property was set: panel majority (2/3 or 3/3), or an author tie-break where the panel split.
-
-An obligation is **reached** when every one of its `integral_to` artefacts has at least one recommendation; an obligation with no `integral_to` link is reached when at least one of its `example_of` artefacts does. `precedes` never counts on its own. Under this rule 81 of 98 obligations are reached. The 17 that are not all need `user_redress` or `fairness_subgroup_test`, which no recommendation covers.
 
 ## Evidence artefacts
 
@@ -91,10 +79,6 @@ An obligation is **reached** when every one of its `integral_to` artefacts has a
 | `policy_procedure` | Internal governance: policies, roles, quality management systems, responsibility allocation |
 | `user_redress` | Routes for individuals to complain, exercise rights, contest decisions or opt out |
 | `legal_regulatory_record` | Legal determinations and regulatory paperwork |
-
-## Method and limitations
-
-The full methodology, reliability results and limitations are in the dissertation. In brief: labels come from an LLM panel validated against a human rater, not from expert legal review; the obligation corpus covers selected AI-relevant guidance rather than every duty a regulator imposes; and the mapping is conceptual, linking recommendations and obligations through shared kinds of evidence rather than direct legal assessment. Treat the crosswalk as a starting point for audit planning, not a compliance determination.
 
 The code that produced these files (extraction, LLM rater panel, crosswalk and dashboard) was submitted with the dissertation.
 
