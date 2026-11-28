@@ -10,15 +10,15 @@ recommendation --(evidence_artefact)--> evidence artefact <--(property)-- obliga
 
 | File | Rows | What it holds |
 |---|---|---|
-| `data/full_tagged_output.csv` | 841 | Recommendations from 39 AISI papers, with labels from a three-LLM panel |
-| `data/uk-obligations.csv` | 98 | Obligations from five UK regulators and the Seoul Frontier AI Safety Commitments |
-| `data/evidence_artefact.csv` | 841 | Recommendation → evidence artefact |
-| `data/relationship-properties-obligation.csv` | 360 | Evidence artefact → obligation, with its IR 8477 relationship property |
-| `data/fit_check_pairs.csv` | 82,418 | LLM fit score for every recommendation–obligation pair |
+| `data/aisi_recommendations_dataset.csv` | 841 | Recommendations from 39 AISI papers, with labels from a three-LLM panel and their evidence artefacts |
+| `data/UK_regulatory_obligations_dataset.csv` | 98 | Obligations from five UK regulators and the Seoul Frontier AI Safety Commitments |
+| `data/evidence_artefacts.csv` | 360 | Obligation ↔ evidence artefact links, each with its IR 8477 relationship property |
 
-All files are UTF-8 CSV. Multi-valued fields are separated by `, ` in the recommendation files and by `; ` in `uk-obligations.csv` and `fit_check_pairs.csv`.
+Together, the `evidence_artefact` column of the recommendations file and `evidence_artefacts.csv` form the crosswalk.
 
-## Recommendations (`full_tagged_output.csv`)
+All files are UTF-8 CSV. Multi-valued fields are separated by `, ` in the recommendations file and by `; ` in the obligations file.
+
+## Recommendations (`aisi_recommendations_dataset.csv`)
 
 Key: `recommendation_id`. Also `source` (the AISI paper) and `recommendation_text`.
 
@@ -42,7 +42,7 @@ Labelled fields:
 
 The final column, `evidence_artefact`, is the crosswalk label (see below). It was drafted with LLM assistance and reviewed by the author, not voted on by the panel.
 
-## Obligations (`uk-obligations.csv`)
+## Obligations (`UK_regulatory_obligations_dataset.csv`)
 
 Key: `ID`, a regulator prefix and number (e.g. `ICO-01`).
 
@@ -58,11 +58,9 @@ Key: `ID`, a regulator prefix and number (e.g. `ICO-01`).
 
 Regulator sources were selected from those signposted in the regulators' 2024 AI strategic updates requested by DSIT. Each obligation was checked against its cited source passage by an LLM judge and corrected where the source did not support it.
 
-## Crosswalk
+## Evidence artefact links (`evidence_artefacts.csv`)
 
-**`evidence_artefact.csv`**: `recommendation_id`, `evidence_artefact`. The same label as the last column of the recommendations file, kept on its own for joining.
-
-**`relationship-properties-obligation.csv`**: one row per obligation–artefact link (key `ID`, `artefact`), repeating the obligation's metadata. `property` is the IR 8477 relationship property:
+One row per obligation–artefact link (key `ID`, `artefact`), repeating the obligation's metadata. Join to the recommendations on `artefact` = `evidence_artefact`. `property` is the IR 8477 relationship property:
 
 - `integral_to` (142): the obligation cannot be met without this artefact.
 - `example_of` (136): one of several artefacts that can each show compliance.
@@ -71,19 +69,6 @@ Regulator sources were selected from those signposted in the regulators' 2024 AI
 `property_note` records how the property was set: panel majority (2/3 or 3/3), or an author tie-break where the panel split.
 
 An obligation is **reached** when every one of its `integral_to` artefacts has at least one recommendation; an obligation with no `integral_to` link is reached when at least one of its `example_of` artefacts does. `precedes` never counts on its own. Under this rule 81 of 98 obligations are reached. The 17 that are not all need `user_redress` or `fairness_subgroup_test`, which no recommendation covers.
-
-**`fit_check_pairs.csv`**: every recommendation × obligation pair (key `rec`, `obligation`), scored by DeepSeek v4.1 Flash for how well the recommendation fits the obligation.
-
-| Column | Meaning |
-|---|---|
-| `regulator` | The obligation's regulator |
-| `score` | Fit, 0 (unrelated) to 3 (directly supports) |
-| `fit` | 1 if `score` ≥ 2 |
-| `returned` | 1 if the crosswalk links the pair through an evidence artefact |
-| `edges` | The linking artefacts, as `rec_artefact->obligation_artefact` |
-| `reason` | The model's one-line reason |
-
-A sample was also scored by Claude, Gemini and a human rater (Krippendorff's α = 0.748).
 
 ## Evidence artefacts
 
@@ -109,7 +94,7 @@ A sample was also scored by Claude, Gemini and a human rater (Krippendorff's α 
 
 ## Method and limitations
 
-The full methodology, reliability results and limitations are in the dissertation. In brief: labels come from an LLM panel validated against a human rater, not from expert legal review; the obligation corpus covers selected AI-relevant guidance rather than every duty a regulator imposes; and fit scores are a single model's judgement. Treat the crosswalk as a starting point for audit planning, not a compliance determination.
+The full methodology, reliability results and limitations are in the dissertation. In brief: labels come from an LLM panel validated against a human rater, not from expert legal review; the obligation corpus covers selected AI-relevant guidance rather than every duty a regulator imposes; and the mapping is conceptual, linking recommendations and obligations through shared kinds of evidence rather than direct legal assessment. Treat the crosswalk as a starting point for audit planning, not a compliance determination.
 
 The code that produced these files (extraction, LLM rater panel, crosswalk and dashboard) was submitted with the dissertation.
 
