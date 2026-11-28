@@ -8,7 +8,7 @@ The project maps verification recommendations from UK AI Security Institute (AIS
 |---|---|---|
 | `data/aisi_recommendations_dataset.csv` | 841 | Recommendations from 39 AISI papers, with labels from a three-LLM panel and their evidence artefacts |
 | `data/UK_regulatory_obligations_dataset.csv` | 98 | Obligations from five UK regulators and the Seoul Frontier AI Safety Commitments |
-| `data/evidence_artefacts.csv` | 360 | Obligation ↔ evidence artefact links, each with its IR 8477 relationship property |
+| `data/evidence_artefacts.csv` | 360 | Obligation ↔ evidence artefact links with relationship properties |
 
 All files are UTF-8 CSV. Multi-valued fields are separated by `, ` in the recommendations file and by `; ` in the obligations file.
 
@@ -50,7 +50,7 @@ Key: `ID`, a regulator prefix and number (e.g. `ICO-01`).
 
 ## Evidence artefact links (`evidence_artefacts.csv`)
 
-One row per obligation–artefact link (key `ID`, `artefact`), repeating the obligation's metadata. Join to the recommendations on `artefact` = `evidence_artefact`. `property` is the IR 8477 relationship property:
+One row per obligation–artefact link (key `ID`, `artefact`).
 
 - `integral_to` (142): the obligation cannot be met without this artefact.
 - `example_of` (136): one of several artefacts that can each show compliance.
@@ -79,8 +79,6 @@ One row per obligation–artefact link (key `ID`, `artefact`), repeating the obl
 | `policy_procedure` | Internal governance: policies, roles, quality management systems, responsibility allocation |
 | `user_redress` | Routes for individuals to complain, exercise rights, contest decisions or opt out |
 | `legal_regulatory_record` | Legal determinations and regulatory paperwork |
-
-The code that produced these files (extraction, LLM rater panel, crosswalk and dashboard) was submitted with the dissertation.
 
 ## Licence
 
